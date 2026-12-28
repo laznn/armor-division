@@ -204,6 +204,26 @@
     var p = new Promise(function (resolve, reject) { armorWaiters.push({ resolve: resolve, reject: reject }); });
     return withAbort(p, signal);
   }
+  /* GitHub Pages 首次冷启动：Pyodide 下载/解压 + 导入后端通常需要 8–15 秒（本地回环 2–3 秒），
+     而前端 loadCatalog() 给 /api/armor 只留了 4 秒超时。若直接沿用该 AbortSignal，首屏必然误报
+     「车型数据加载失败」且车型下拉全是「未载入」。这里不让 4 秒短超时打断等待，改为最多等 45 秒；
+     引擎 ready 后 armor 会提前推送过来，首屏随后自动补齐车型表。真正卡死时仍会报错并保留重试按钮。 */
+  function waitArmorBoot() {
+    if (armorCache) return Promise.resolve(armorCache);
+    if (fatalError) return Promise.reject(new Error('引擎加载失败: ' + fatalError));
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        reject(new Error('车型数据加载超时（引擎仍在启动，请稍后点「重试」）'));
+      }, 45000);
+      armorWaiters.push({
+        resolve: function (v) { if (done) return; done = true; clearTimeout(timer); resolve(v); },
+        reject: function (e) { if (done) return; done = true; clearTimeout(timer); reject(e); },
+      });
+    });
+  }
 
   function bootWorker() {
     try {
@@ -513,8 +533,7 @@
 
   async function armorResponse(signal) {
     if (!armorCache) {
-      try { await waitArmor(signal); } catch (err) {
-        if (err && err.name === 'AbortError') throw err;
+      try { await waitArmorBoot(); } catch (err) {
         return errResponse(500, friendlyError(err));
       }
     }
