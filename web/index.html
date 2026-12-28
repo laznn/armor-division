@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>坦克大战 · 装甲战术竞技场</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308121c'/%3E%3Crect x='5' y='19' width='22' height='6' rx='3' fill='%23ffb84d'/%3E%3Crect x='14' y='8' width='5' height='7' rx='1.6' fill='%23ffe0a1'/%3E%3Ccircle cx='16' cy='11' r='4' fill='%23f4f8fd'/%3E%3Ccircle cx='16' cy='11' r='1.7' fill='%23ff8f3a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/web/css/base.css">
+<link rel="stylesheet" href="/web/css/theme.css">
+<style>
+/* AI 算法图鉴入口：应用内全屏面板（ai_overlay.js 的 openAICodex()），不依赖 app.js，不新开标签 */
+.top-actions .ai-btn{color:#ffe2a6;border-color:rgba(255,192,92,.44);background:rgba(255,192,92,.08)}
+.top-actions .ai-btn:hover{color:#fff;border-color:#ffd27a;background:rgba(255,192,92,.17);filter:brightness(1.08)}
+#front .front-grid .front-ai{
+  grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:10px 13px;background:linear-gradient(110deg,rgba(255,199,100,.16),rgba(255,168,48,.06));
+  border:1px solid rgba(255,192,92,.42);border-radius:6px;font-size:13px;font-weight:800;
+  color:#ffe4ad;text-decoration:none;letter-spacing:.3px;transition:.16s;cursor:pointer;text-align:left;
+}
+#front .front-grid .front-ai:hover{transform:translateY(-2px);border-color:var(--orange);background:#1c3444;color:#fff}
+#front .front-grid .front-ai small{font-weight:400;color:#b9c9d2;font-size:11px;letter-spacing:0}
+@media(max-width:759px){
+  #front .intro{overflow-y:auto;padding-bottom:8px}
+  #front .front-grid .front-ai{padding:8px 10px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28">
+          <rect x="3" y="20" width="26" height="7" rx="3.5" fill="#0b121b" stroke="#3f5872" stroke-width="1.2"/>
+          <rect x="5" y="12" width="22" height="10" rx="3" fill="#ffb84d"/>
+          <rect x="7" y="13.5" width="18" height="2.2" rx="1.1" fill="#ffe4b6" opacity=".75"/>
+          <rect x="14" y="7" width="5" height="7" rx="1.6" fill="#ffe0a1"/>
+          <rect x="18" y="10" width="12" height="3.4" rx="1.7" fill="#e9eef6"/>
+          <circle cx="16" cy="10.4" r="4.3" fill="#f4f8fd"/>
+          <circle cx="16" cy="10.4" r="1.9" fill="#ff8f3a"/>
+          <circle cx="8.4" cy="23.5" r="1.35" fill="#8ea3ba"/>
+          <circle cx="15.8" cy="23.5" r="1.35" fill="#8ea3ba"/>
+          <circle cx="23.2" cy="23.5" r="1.35" fill="#8ea3ba"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>坦克大战 <span class="badge-tag">ARMOR DIVISION</span></h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="bot-count" id="botCount" hidden>算法库扫描中…</span>
+      <button class="btn ghost player-btn" id="btnPlayer" type="button" title="玩家登录与战绩（免密，输入名字即可）">👤 未登录</button>
+      <button class="btn ghost rank-btn" id="btnRank" type="button" title="5v5 排位赛：玩家 + 4 AI 队友 vs 5 AI">⚔ 排位</button>
+      <button class="btn ghost" id="btnBook" type="button">车型图鉴</button>
+      <button class="btn ghost" id="btnRanks" type="button" title="查看 AI 段位排行与微操机制">🏅 段位</button>
+      <button class="btn ghost ai-btn" id="btnAI" type="button" onclick="openAICodex()" aria-haspopup="dialog" aria-controls="aiCodexOverlay" title="AI 算法图鉴：在游戏内全屏查看 64 个 AI（含 12 个新 V3）的实现、能力、情境响应与段位">🧠 AI 图鉴</button>
+      <span class="sound-wrap" title="音效开关与音量调节">
+        <button class="btn ghost sound" id="btnSound" type="button" aria-label="音效开关" aria-pressed="true">🔊</button>
+        <input type="range" id="soundVol" min="0" max="100" value="42" aria-label="音量">
+      </span>
+      <button class="btn ghost" id="btnBig" type="button" title="切换大屏战场">🖥 大屏</button>
+      <button class="btn ghost" id="vxMore" type="button">更多模式</button>
+      <button class="btn ghost" id="vxHelp" type="button" data-guide>帮助</button>
+      <button class="btn ghost" id="vxHome" type="button">主菜单</button>
+      <button class="btn ghost" id="vxGear" type="button" data-gear>⚙ 设置</button>
+    </div>
+  </header>
+
+  <div id="peakNotice" hidden style="padding:8px;text-align:center;background:#663915;color:white;border-radius:6px;margin-bottom:8px">服务端版本未同步，请重启服务后刷新页面。</div>
+  <div id="serviceNotice" hidden>车型数据加载失败。<a id="newService" hidden href="http://127.0.0.1:8766/">切换端口</a> <button id="retryCatalog" type="button">重试</button></div>
+
+  <main class="layout">
+    <aside class="config">
+      <div class="cfg-head">
+        <div class="cfg-title"><span class="cfg-ico">⚙</span> 作战部署</div>
+        <span id="fpsReadout" hidden style="font:600 11px monospace;color:#6ee7a8"></span>
+        <span class="mode-pill" id="modePill">待命</span>
+      </div>
+
+      <div class="cfg-tabs" role="tablist">
+        <button type="button" data-tab="lineup" class="active">阵容</button>
+        <button type="button" data-tab="presets">预设</button>
+        <button type="button" data-tab="field">战场</button>
+      </div>
+
+      <div id="rankedRoster" class="ranked-roster" hidden></div>
+
+      <!-- Tab 1: 阵容 -->
+      <div class="cfg-pane selected" data-pane="lineup">
+        <div class="team-card a">
+          <div class="team-head">
+            <span class="team-badge">A</span>
+            <div class="team-head-main"><div class="team-name">A 队 <span class="team-sub">琥珀 · 左侧</span></div></div>
+            <select class="teamLevel" id="levelA" aria-label="A 队 AI 难度"><option value="">整队 AI 难度</option></select>
+          </div>
+          <div class="count-row">
+            <span class="count-label">坦克数</span>
+            <div class="count-seg" id="countA" role="group" aria-label="A 队坦克数"></div>
+          </div>
+          <div class="slots" id="slotsA"></div>
+        </div>
+
+        <div class="team-card b">
+          <div class="team-head">
+            <span class="team-badge">B</span>
+            <div class="team-head-main"><div class="team-name">B 队 <span class="team-sub">湛蓝 · 右侧</span></div></div>
+            <select class="teamLevel" id="levelB" aria-label="B 队 AI 难度"><option value="">整队 AI 难度</option></select>
+          </div>
+          <div class="count-row">
+            <span class="count-label">坦克数</span>
+            <div class="count-seg" id="countB" role="group" aria-label="B 队坦克数"></div>
+          </div>
+          <div class="slots" id="slotsB"></div>
+        </div>
+
+        <div class="cfg-note replay" id="cfgNote">▶ <b>观战回放</b>：双方 AI 自动推演，选中 <b>🎮 玩家</b> 即可实时手操。</div>
+      </div>
+
+      <!-- Tab 2: 预设 -->
+      <div class="cfg-pane" data-pane="presets">
+        <div class="presets">
+          <div class="preset-label">阵容预设 · 一键填充</div>
+          <div class="preset-btns" id="presetRow">
+            <button class="preset-btn" type="button" data-preset="gpt0">GPT 低级 4v4</button>
+            <button class="preset-btn" type="button" data-preset="gpt1">GPT 中级 4v4</button>
+            <button class="preset-btn" type="button" data-preset="gpt2">GPT 高级 4v4</button>
+            <button class="preset-btn" type="button" data-preset="gptV2_0">二代 低级 4v4</button>
+            <button class="preset-btn" type="button" data-preset="gptV2_1">二代 中级 4v4</button>
+            <button class="preset-btn" type="button" data-preset="gptV2_2">二代 高级 4v4</button>
+            <button class="preset-btn" type="button" data-preset="classic">⚔ 经典 2v2</button>
+            <button class="preset-btn" type="button" data-preset="assault">💥 突击 4v4</button>
+            <button class="preset-btn" type="button" data-preset="synergy">🛡 协同 4v4</button>
+            <button class="preset-btn" type="button" data-preset="special">🎯 特色 4v4</button>
+            <button class="preset-btn" type="button" data-preset="rookie">🆕 新锐 4v4</button>
+            <button class="preset-btn mega" type="button" data-preset="formation">GPT 分队 10v10</button>
+            <button class="preset-btn mega" type="button" data-preset="mega">🏟 10v10 大乱斗</button>
+            <button class="preset-btn" type="button" data-preset="train0">🎓 练手 · 简单</button>
+            <button class="preset-btn" type="button" data-preset="train1">🎓 练手 · 中等</button>
+            <button class="preset-btn" type="button" data-preset="train2">🎓 练手 · 困难</button>
+          </div>
+          <div class="preset-label tier-war-label">🆚 5v5 段位内战 · 实时积分与定级（AI vs AI）</div>
+          <div class="preset-btns" id="tierWarRow">
+            <button class="preset-btn tier-btn" type="button" data-tier-war="定位赛" style="color:#7ef0c6;border-color:rgba(110,231,168,.55)" title="优先抽取待定级新 AI（默认黄金起步，5 场定级，动态加减分 + MVP/SVP）">🎯 定位赛</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="青铜">青铜</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="白银">白银</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="黄金">黄金</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="铂金">铂金</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="钻石">钻石</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="大师">大师</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="王者">王者</button>
+            <button class="preset-btn tier-btn" type="button" data-tier-war="巅峰" style="color:#ff99b4">巅峰</button>
+          </div>
+          <div id="tierWarHint">点击段位一键组建该档 5v5 AI 对决并按段位自动匹配地图尺寸。</div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 战场 -->
+      <div class="cfg-pane" data-pane="field">
+        <div class="mapsize">
+          <div class="preset-label">地图尺寸</div>
+          <div class="preset-btns" id="mapSizeRow">
+            <button class="preset-btn map-btn" type="button" data-size="small">小 24×16</button>
+            <button class="preset-btn map-btn on" type="button" data-size="medium">中 30×20</button>
+            <button class="preset-btn map-btn" type="button" data-size="large">大 40×26</button>
+            <button class="preset-btn map-btn" type="button" data-size="huge">超大 48×30</button>
+            <button class="preset-btn map-btn" type="button" data-size="front">前线 60×38</button>
+            <button class="preset-btn map-btn" type="button" data-size="theater">战区 76×48</button>
+          </div>
+          <div class="map-mode-hint" id="mapModeHint">支持滚轮缩放、点击坦克锁定、点击小地图快速跳转。</div>
+          <div class="map-tier-note" id="mapTierNote">5v5 排位与联合作战按段位自动匹配地图，也可手动指定。</div>
+          <div class="map-auto-hint" id="mapAutoHint" hidden></div>
+          <div class="steel-line">
+            <span class="steel-title">钢墙密度</span>
+            <input type="range" id="steelRange" min="0" max="100" step="5" value="50" aria-label="钢墙数量">
+            <output id="steelVal" for="steelRange">标准 50%</output>
+          </div>
+          <div id="steelHint">0=无钢墙 · 50=标准 · 100=纯钢墙弹射迷宫</div>
+          <div class="preset-label">交战节奏</div>
+          <div class="preset-btns" id="paceRow">
+            <button type="button" class="preset-btn map-btn on" aria-pressed="true" data-pace="tactical">战术 · 重炮</button>
+            <button type="button" class="preset-btn map-btn" aria-pressed="false" data-pace="classic">经典 · 速射</button>
+          </div>
+          <div id="paceNote">联合作战 · 装填与火力由车型决定</div>
+        </div>
+
+        <div class="armor-panel">
+          <button id="pilotQuick" type="button">🎮 我来驾驶 ›</button>
+          <label><input id="armorOn" type="checkbox" checked> 联合作战（12 车型 + 技能）</label>
+          <div id="missionBlock">
+            <select id="mission" aria-label="任务模式"><option>歼灭</option><option>三点争夺</option><option>搜打撤</option><option>夺旗突袭</option></select>
+            <label title="A 队战争迷雾"><input type="checkbox" checked id="fogA"> A 队迷雾</label>
+            <label title="B 队战争迷雾"><input type="checkbox" checked id="fogB"> B 队迷雾</label>
+            <label><input type="checkbox" checked id="hillOn"> 高地视野</label>
+            <div id="goalNote"></div>
+            <div id="bountyNote" class="bounty-note"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-actions">
+        <button class="btn primary big" id="btnFight" type="button">▶ 开始对局</button>
+        <button class="btn ghost big" id="btnRandom" type="button" title="随机阵容并立即开打">🎲 随机开打</button>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="hud" id="abHud">
+        <div class="hud-side a" id="hudA"></div>
+        <div class="hud-center">
+          <div class="hud-mode" id="hudMode">待命</div>
+          <div class="hud-time"><span id="hudTime">00:00</span><em>/ <span id="hudTotal">01:30</span></em></div>
+          <div class="hud-seed" id="hudSeed">种子 —</div>
+        </div>
+        <div class="hud-side right b" id="hudB"></div>
+      </div>
+
+      <div class="big-hud" id="bigHud" hidden></div>
+      <div class="royale-hud" id="royaleHud" hidden></div>
+      <div class="tactics-bar" id="tacticsBar" hidden></div>
+      <div class="spectate-bar" id="spectateBar" hidden>
+        <span class="sp-lab">👁 观战视角</span>
+        <button type="button" data-spectate="all" class="on">全知</button>
+        <button type="button" data-spectate="A">A 队视野</button>
+        <button type="button" data-spectate="B">B 队视野</button>
+        <span class="sp-note" id="spectateNote"></span>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="cv" width="960" height="640" tabindex="0" aria-label="坦克战场"></canvas>
+        <div class="cam-tools" id="camTools" hidden>
+          <button class="cam-btn" id="btnCamOverview" type="button">🗺 全景</button>
+          <button class="cam-btn" id="btnCamFollow" type="button">🎥 跟随</button>
+          <span class="cam-lock" id="camLockInfo" hidden><b id="camLockText">🔒 已锁定</b><button class="cam-btn mini" id="btnUnlock" type="button">🔓 解锁</button></span>
+          <span class="cam-zoom">
+            <button class="cam-btn mini" id="btnZoomOut" type="button" aria-label="缩小">−</button>
+            <button class="cam-btn mini" id="camZoomLabel" type="button">100%</button>
+            <button class="cam-btn mini" id="btnZoomIn" type="button" aria-label="放大">+</button>
+          </span>
+        </div>
+        <div class="overlay" id="overlay"></div>
+        <div class="big-feed" id="bigFeed" hidden></div>
+        <div class="big-roster" id="bigRoster" hidden></div>
+        <div class="royale-feed" id="royaleFeed" hidden></div>
+        <div class="royale-equip" id="royaleEquip" hidden></div>
+        <div class="royale-rank" id="royaleRank" hidden></div>
+        <div class="royale-banner" id="royaleBanner" hidden></div>
+        <div class="bounty-feed" id="bountyFeed" hidden></div>
+        <div class="loadveil" id="loadVeil" hidden>
+          <div class="spinner"></div>
+          <div class="load-text" id="loadText">AI 推演中…</div>
+          <div class="load-sub" id="loadSub"></div>
+        </div>
+      </div>
+
+      <div class="train-hud" id="trainHud" hidden>
+        <div class="tr-stats" id="trainStats"></div>
+        <div class="tr-hud-actions">
+          <button class="btn ghost small" type="button" data-train-act="full_energy" title="立即充满 100% 大招能量并刷新 Q/E 冷却">⚡ 一键满能</button>
+          <button class="btn ghost small" type="button" data-train-act="toggle_moving" title="切换木桩往返巡逻移动，练习预判提前量">🎯 移动靶：关</button>
+          <button class="btn ghost small" type="button" data-train-act="heal_dummies" title="立刻回满全部木桩血量">♥ 回满木桩</button>
+          <button class="btn ghost small" type="button" data-train-act="clear">清空统计</button>
+          <button class="btn ghost small" type="button" data-train-act="reset">↻ 重置靶场</button>
+          <button class="btn ghost small" type="button" data-train-act="swap">换车/配置</button>
+        </div>
+      </div>
+
+      <div id="battleHud" hidden></div>
+
+      <div class="playbar" id="playBar">
+        <button class="iconbtn" id="btnPlay" type="button" title="播放 / 暂停（空格）" disabled>▶</button>
+        <button class="iconbtn" id="btnRestart" type="button" title="重播" disabled>↺</button>
+        <div class="speed-group">
+          <button id="sp05" type="button" data-sp="0.5">0.5×</button>
+          <button id="sp1" type="button" data-sp="1" class="on">1×</button>
+          <button id="sp2" type="button" data-sp="2">2×</button>
+          <button id="sp4" type="button" data-sp="4">4×</button>
+        </div>
+        <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="回放进度" disabled>
+        <span class="time" id="timeLabel">0.0 / 0.0s</span>
+      </div>
+
+      <div class="livebar" id="liveBar" hidden>
+        <span class="live-dot"></span>
+        <span class="live-title" id="liveTitle">实时对战</span>
+        <span class="keyhints">
+          <span class="kh"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+          <span class="kh">🖱 瞄准 · 左键开火</span>
+          <span class="kh"><kbd>Q</kbd><kbd>E</kbd> 技能 · <kbd>空格</kbd> 大招</span>
+        </span>
+        <button class="btn ghost small" id="btnStopLive" type="button">■ 结束本局</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="board" id="board" hidden>
+    <div class="board-head">
+      <div>
+        <h2>🏆 循环赛积分榜</h2>
+        <div class="board-note" id="boardNote">1v1 循环赛：所有算法两两交手，胜 3 分 / 平 1 分 / 负 0 分。</div>
+      </div>
+      <div class="board-tools">
+        <label>每对场次 <select id="tourMpp"><option value="1">1 场</option><option value="3" selected>3 场</option><option value="4">4 场</option></select></label>
+        <label>单局时长 <select id="tourTime"><option value="15">15s</option><option value="30">30s</option><option value="45" selected>45s</option><option value="60">60s</option></select></label>
+        <button class="btn ghost small" id="btnTourGo" type="button">▶ 开赛</button>
+      </div>
+    </div>
+    <div class="board-body" id="boardBody"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- 车型图鉴 -->
+<dialog id="hullBook" aria-label="车型图鉴">
+  <header><strong>车型图鉴</strong><select id="compareHull" aria-label="对比车型"></select><button id="useHull" hidden></button><button id="bookDone">关闭</button></header>
+  <div class="hullGrid"><div id="hullList"></div><div id="hullSheets"></div></div>
+  <footer>12 种特色装甲车型与 17 种技能特效，支持并排参数对比；同型多车自动换色区分。</footer>
+</dialog>
+
+<!-- 木桩靶场 -->
+<dialog id="trainDlg" aria-labelledby="trainTitle">
+  <div class="tr-head"><strong id="trainTitle">🎯 靶场训练 · 木桩测试</strong><span>测试车型 DPS / 技能连招 / 移动靶预判 · 不计战绩</span><button type="button" class="dlg-x" id="trainClose" aria-label="关闭">✕</button></div>
+  <div class="tr-body">
+    <div class="tr-left">
+      <canvas id="trainPreview" class="body-preview train-preview" width="480" height="240" aria-label="训练车型预览"></canvas>
+      <div class="tr-note">木桩 0 护甲、击毁后 1.2s 自动重生；进场后可随时点击「⚡ 一键满能」测试大招或开启「🎯 移动靶」练习提前量。</div>
+    </div>
+    <div class="tr-right">
+      <div class="tr-row"><label for="trainHull">车型</label><select id="trainHull" aria-label="训练车型"></select></div>
+      <div class="tr-row"><label>木桩数量</label><div class="preset-btns" id="trainCountRow">
+        <button type="button" class="preset-btn map-btn" data-train-count="1">1 个</button>
+        <button type="button" class="preset-btn map-btn" data-train-count="2">2 个</button>
+        <button type="button" class="preset-btn map-btn on" data-train-count="3">3 个</button>
+        <button type="button" class="preset-btn map-btn" data-train-count="5">5 个</button>
+      </div></div>
+      <div class="tr-row"><label for="trainHp">木桩耐久</label><select id="trainHp" aria-label="木桩耐久">
+        <option value="100">100 · 快速击毁</option>
+        <option value="1000">1000 · 轻型靶</option>
+        <option value="3000" selected>3000 · 标准靶</option>
+        <option value="9999">9999 · 重型耐久靶</option>
+      </select><span class="tr-dim">0 护甲</span></div>
+      <label class="tr-check"><input type="checkbox" id="trainPowerups"> 随机刷新战场道具</label>
+      <div class="tr-spec" id="trainSpec"></div>
+    </div>
+  </div>
+  <div class="tr-dlg-actions">
+    <button type="button" class="btn ghost" id="trainCancel">取消</button>
+    <button type="button" class="btn primary big" id="trainGo">▶ 进入靶场</button>
+  </div>
+</dialog>
+
+<!-- 保留模式：大战场 32v32（收纳于更多模式） -->
+<dialog id="bigDlg" aria-labelledby="bigTitle">
+  <div class="tr-head"><strong id="bigTitle">🛡 大战场 · 32 vs 32</strong><span>经典规则 · 4 秒增援 · 限时比击杀 · 120×80</span><button type="button" class="dlg-x" id="bigClose" aria-label="关闭">✕</button></div>
+  <div class="br-body">
+    <div class="br-row"><label>算法段位池</label><div class="br-chips" id="bigTiers"></div><span class="br-count" id="bigPool"></span></div>
+    <div class="br-row"><label>对局时长</label><div class="preset-btns" id="bigTimeRow">
+      <button type="button" class="preset-btn map-btn on" data-big-time="60">60 秒</button>
+      <button type="button" class="preset-btn map-btn" data-big-time="90">90 秒</button>
+      <button type="button" class="preset-btn map-btn" data-big-time="120">120 秒</button>
+    </div></div>
+    <div class="br-row"><label for="bigSeed">种子</label><input id="bigSeed" class="pl-input br-seed" placeholder="留空随机" inputmode="numeric" autocomplete="off"></div>
+    <div class="br-hint" id="bigHint"></div>
+  </div>
+  <div class="tr-dlg-actions">
+    <button type="button" class="btn ghost" id="bigCancel">取消</button>
+    <button type="button" class="btn primary big" id="bigGo">▶ 开始大战场</button>
+  </div>
+</dialog>
+
+<!-- 保留模式：吃鸡模式（收纳于更多模式） -->
+<dialog id="royaleDlg" aria-labelledby="royaleTitle">
+  <div class="tr-head"><strong id="royaleTitle">🍗 吃鸡模式 · 大逃杀</strong><span>12 区域 · 空手拾荒 · 5 阶段毒圈</span><button type="button" class="dlg-x" id="royaleClose" aria-label="关闭">✕</button></div>
+  <div class="br-body">
+    <div class="br-row"><label>算法段位池</label><div class="br-chips" id="royaleTiers"></div><span class="br-count" id="royalePool"></span></div>
+    <div class="br-row"><label>参赛人数</label><div class="preset-btns" id="royaleCountRow"></div><span class="br-count" id="royaleCountHint"></span></div>
+    <div class="br-row"><label>地图</label><div class="preset-btns" id="royaleSizeRow"></div><span class="br-dim" id="royaleSizeHint"></span></div>
+    <div class="br-row"><label for="royaleSeed">种子</label><input id="royaleSeed" class="pl-input br-seed" placeholder="留空随机" inputmode="numeric" autocomplete="off"></div>
+    <div class="br-hint" id="royaleHint"></div>
+  </div>
+  <div class="tr-dlg-actions">
+    <button type="button" class="btn ghost" id="royaleCancel">取消</button>
+    <button type="button" class="btn primary big" id="royaleGo">▶ 开始吃鸡</button>
+  </div>
+</dialog>
+
+<!-- 选车车库 -->
+<dialog id="garage" aria-labelledby="garageTitle">
+  <div class="garage-head">
+    <div class="garage-line">
+      <strong id="garageTitle">选择坦克</strong>
+      <select id="driverFilter" aria-label="驾驶员难度"><option value="">全部难度</option></select>
+      <label><input id="garageNext" type="checkbox"> 连续选车</label>
+      <button id="garagePlayer" type="button">🎮 玩家驾驶</button>
+      <button id="garageClose" type="button">完成</button>
+    </div>
+    <div id="garageSlots" class="garage-slots"></div>
+    <div class="specbox">
+      <canvas id="bodyPreview" class="body-preview" width="360" height="180" aria-label="车型预览"></canvas>
+      <div class="body-info"><b>车型 </b><select id="bodyChoice" aria-label="车型"><option value="">AI 自动选型</option></select>
+      <button type="button" class="bookBtn" id="garageBook">图鉴与对比</button> <span id="bodySpec"></span><small id="bodySkills"></small></div>
+    </div>
+  </div>
+  <div id="garageGrid" class="garage-grid"></div>
+</dialog>
+
+<!-- AI 段位榜 -->
+<dialog id="rankBoard" aria-labelledby="rankTitle">
+  <div class="rank-head">
+    <div class="rank-line">
+      <strong id="rankTitle">🏅 AI 段位体系</strong>
+      <button id="rankClose" type="button">关闭</button>
+    </div>
+    <div class="rank-note" id="rankNote"></div>
+    <div class="rank-note tactics-note" id="tacticsNote" hidden></div>
+    <div class="rank-note bounty-note" id="bountyRuleNote" hidden></div>
+  </div>
+  <details id="microInfo" hidden>
+    <summary>AI 微操 · 八段反应与弹道预判参数</summary>
+    <div><table><thead><tr><th>段位</th><th>走位刷新</th><th>瞄准刷新</th><th>预测时长</th><th>闪避方向</th><th>预测反弹</th></tr></thead><tbody id="microRows"></tbody></table></div>
+  </details>
+  <div id="rankGrid" class="rank-grid"></div>
+</dialog>
+
+<!-- 玩家档案 -->
+<dialog id="playerDlg" aria-labelledby="playerTitle">
+  <div class="pl-head">
+    <div class="pl-title"><strong id="playerTitle">👤 玩家档案</strong><span class="pl-sub" id="playerSub">免密登录 · 自动记录战绩</span></div>
+    <button class="dlg-x" type="button" data-pl-act="close" aria-label="关闭">✕</button>
+  </div>
+  <div class="pl-body" id="playerMain"></div>
+  <div class="pl-board" id="playerBoard"></div>
+</dialog>
+
+<!-- 世界赛 -->
+<dialog id="worldDlg" aria-labelledby="worldTitle">
+  <div class="world-head">
+    <div class="world-title"><strong id="worldTitle">🌍 世界赛</strong><span class="world-meta" id="worldMeta">5v5 · 16 队 · 小组赛 + 淘汰赛</span></div>
+    <button class="dlg-x" type="button" data-world-close aria-label="关闭">✕</button>
+  </div>
+  <div class="world-note" id="worldNote">全段位混抽 16 队 5v5 赛程，支持点击任意场次观看回放。</div>
+  <div class="world-body" id="worldBody"></div>
+  <div class="world-actions">
+    <button class="btn primary" type="button" id="worldRerun">↻ 再办一届</button>
+    <button class="btn ghost" type="button" data-world-close>关闭</button>
+  </div>
+</dialog>
+
+<!-- 5v5 排位 -->
+<dialog id="rankDlg" aria-labelledby="rankDlgTitle">
+  <div class="rankd-head">
+    <div class="rankd-title"><strong id="rankDlgTitle">⚔ 5v5 排位赛</strong><span class="rankd-sub" id="rankSub">玩家 + 4 AI 队友 vs 5 AI · 段位自动选图 · LP / 隐藏分 / 定位赛</span></div>
+    <button class="dlg-x" type="button" data-rank-close aria-label="关闭">✕</button>
+  </div>
+  <div class="rankd-body" id="rankBody"></div>
+  <div class="specbox">
+    <canvas id="rankBodyPreview" class="body-preview rank-preview" width="320" height="160" aria-label="排位座驾预览"></canvas>
+    <div class="body-info"><b>排位座驾 </b><select id="rankBodyChoice" aria-label="排位车型"></select><button type="button" class="bookBtn" id="rankBook">车型对比</button><span id="rankSpec"></span></div>
+  </div>
+  <div class="rankd-actions">
+    <button class="btn primary big" type="button" id="rankStartBtn">⚔ 开始排位</button>
+    <button class="btn ghost" type="button" id="rankResetBtn">↻ 重置排位</button>
+    <button class="btn ghost" type="button" data-rank-close>关闭</button>
+  </div>
+</dialog>
+
+<!-- 主菜单（3D 展示台 + 直达模式入口） -->
+<section id="front" hidden aria-label="主菜单">
+  <div id="hangar"></div>
+  <div class="splashBar"><span class="insignia">▰▰▰</span> ARMOR &nbsp;/&nbsp; DIVISION <button type="button" data-gear>⚙ 画面与手感设置</button></div>
+  <div class="intro">
+    <div class="overline">TACTICAL &nbsp; WARFARE &nbsp;/&nbsp; 01</div>
+    <h1>坦克大战</h1>
+    <div class="strap">T A N K &nbsp; B A T T L E</div>
+    <div class="front-primary">
+      <button type="button" id="quickPlay"><span>🎮 快速实战 · 我来驾驶<br><small style="font-size:11px">以当前展示车型直接开打 5v5 联合作战</small></span><span>⟶</span></button>
+      <button type="button" id="deploy"><span>▶ 进入作战室（自定义 / AI 推演观战）</span><span>›</span></button>
+    </div>
+    <div class="front-grid">
+      <button type="button" id="quickRanked">⚔ 5v5 排位赛<small>定位赛 · 段位晋级</small></button>
+      <button type="button" id="quickTrain">🎯 靶场训练<small>DPS · 满能 · 移动靶</small></button>
+      <button type="button" data-gear id="look">⚙ 画面设置<small>豪华 3D</small></button>
+      <button type="button" data-guide>📖 玩法速览<small>操作 · 规则 · 赏金</small></button>
+      <button type="button" class="front-ai" id="quickAI" onclick="openAICodex()" aria-haspopup="dialog" aria-controls="aiCodexOverlay">🧠 AI 算法图鉴<small>64 个 AI（含 12 个新 V3）· 实现 / 能力 / 情境响应 / 段位</small></button>
+    </div>
+  </div>
+  <div class="showcase">
+    <button type="button" id="heroBack" aria-label="上一辆">‹</button>
+    <div><small id="serial"></small><b id="heroName"></b></div>
+    <button type="button" id="heroNext" aria-label="下一辆">›</button>
+  </div>
+  <footer><span>● <span id="frontStatus">豪华 3D 渲染 / 本地低延迟战场</span></span><span>拖动旋转预览 · 12 款装甲车型 · 64 个 AI 算法（含 12 个新 V3）</span></footer>
+</section>
+
+<!-- 画面与手感设置 -->
+<dialog class="vx" id="displayDialog">
+  <div class="vxHead"><h2>画面与手感设置</h2><button type="button" data-close>✕</button></div>
+  <div class="vxBody">
+    <div id="edition">
+      <button type="button" data-style="deluxe">豪华 3D（推荐）<small>立体装甲 · HDR 泛光 · GPU 粒子</small></button>
+      <button type="button" data-style="classic">轻量 2D 矢量<small>极低占用 · 清晰高对比度</small></button>
+    </div>
+    <p id="hardware"></p>
+    <div class="vxSteps" id="qualitySteps"></div>
+    <div id="controlsV"></div>
+    <p id="optNote"></p>
+  </div>
+  <div class="vxFoot"><button type="button" id="optReset">恢复默认</button><button type="button" data-close>取消</button><button type="button" class="go" id="optApply">应用设置</button></div>
+</dialog>
+
+<!-- 玩法速览 -->
+<dialog class="vx" id="guideV">
+  <div class="vxHead"><h2>玩法与操作速览</h2><button type="button" data-close>✕</button></div>
+  <div class="vxBody">
+    <div class="manual">
+      <b>W A S D / 方向键</b> 移动 &nbsp;&nbsp; <b>鼠标</b> 瞄准（准星外圈显示实时装填进度）<br>
+      <b>左键</b> 开火 &nbsp;&nbsp; <b>Q / E</b> 车型技能 &nbsp;&nbsp; <b>空格</b> 终极技能（回放时暂停/播放）
+    </div>
+    <div class="rules">
+      <ul>
+        <li><b>地形与掩体</b>：砖墙可击碎，钢墙弹射炮弹；水与草丛不挡弹，草丛提供隐蔽；高地扩大视野。</li>
+        <li><b>联合作战（12 车型 · 4 任务）</b>：歼灭、三点争夺、搜打撤、夺旗突袭；正面装甲减伤、背面受击暴击（×1.28）。</li>
+        <li><b>5v5 歼灭赏金与血战</b>：击杀 +100 战功并叠悬赏（终结高悬赏获额外战功）；逆风方击杀触发 2s 增援归队；12/30/48/66s 刷新中立赏金箱；50s/70s 开启血战时刻提升输出、压低续航。</li>
+        <li><b>排位 / 靶场 / 赛事</b>：5v5 排位含定位赛与隐藏分；靶场支持一键满能与移动靶练习；更多模式内含世界赛与循环赛。</li>
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<!-- 更多模式（赛事、靶场与保留模式） -->
+<dialog class="vx" id="otherV">
+  <div class="vxHead"><h2>更多模式与工具</h2><button type="button" data-close>✕</button></div>
+  <div class="vxBody" id="shortcutV">
+    <button class="btn ghost train-btn" id="btnTrain" type="button">🎯 木桩靶场训练</button>
+    <button class="btn ghost" id="btnWorlds" type="button">🌍 世界赛（16 队 5v5）</button>
+    <button class="btn ghost" id="btnTournament" type="button">🏆 1v1 循环赛积分榜</button>
+    <button class="btn ghost" id="btnRefresh" type="button">↻ 重新扫描 bots/ 算法</button>
+    <div class="more-sep">扩展娱乐模式（保持原版运行）</div>
+    <button class="btn ghost" id="btnBigbattle" type="button">🛡 大战场 32 vs 32</button>
+    <button class="btn ghost" id="btnRoyale" type="button">🍗 吃鸡大逃杀</button>
+  </div>
+</dialog>
+
+<script src="/web/js/audio.js"></script>
+<script src="/web/js/juice.js"></script>
+<script src="/web/js/hulls2d.js"></script>
+<script src="/web/js/render3d.js"></script>
+<script src="/web/js/ai_overlay.js"></script>
+<script src="/web/js/app.js"></script>
+</body>
+</html>

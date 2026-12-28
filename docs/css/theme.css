@@ -1,0 +1,278 @@
+/* 坦克大战 · 统一现代战术视觉体系（豪华 3D 与轻量 2D 共享同一套成品级界面） */
+:root{
+  --line:#273b49;
+  --amber:#ffc05c;
+  --cyan:#5fd8ff;
+  --fg:#e4eff4;
+}
+body{
+  background:radial-gradient(ellipse at 50% 0,#1b2e3a 0%,#091119 68%);
+  color:var(--fg);
+  padding:10px 14px 14px;
+}
+#vxGPU{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#cv{position:relative}
+
+/* ================= 顶栏 ================= */
+.top{gap:10px;margin-bottom:10px;flex-wrap:nowrap;align-items:center}
+.brand{gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:8px;flex:none}
+.brand-text h1{white-space:nowrap;font-size:18px;letter-spacing:.5px;display:flex;align-items:center;gap:7px}
+.brand-text h1 .badge-tag{font:700 10px Consolas,monospace;letter-spacing:1.4px;color:var(--amber);background:rgba(255,192,92,.12);border:1px solid rgba(255,192,92,.35);padding:2px 6px;border-radius:4px}
+.top-actions{gap:6px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+.top-actions .btn{padding:7px 10px;font-size:12px;border-radius:7px;white-space:nowrap}
+.top-actions .btn:hover{filter:brightness(1.15)}
+.sound-wrap{display:inline-flex;align-items:center;gap:5px;background:rgba(16,30,42,.75);border:1px solid var(--line);border-radius:7px;padding:2px 7px 2px 3px}
+.sound-wrap .btn{border:none;background:transparent;padding:4px 6px}
+#soundVol{width:54px;height:4px;accent-color:var(--amber);cursor:pointer}
+#vxGear{color:#ffd082;border-color:rgba(255,192,92,.38)}
+
+/* ================= 主布局（统一无双套割裂） ================= */
+.layout{gap:12px}
+body:not(.big-stage) .layout{grid-template-columns:clamp(300px,23vw,356px) minmax(0,1fr)}
+.stage,.config{
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:linear-gradient(180deg,#10202b 0%,#0a141d 100%);
+  padding:10px;
+  box-shadow:0 10px 34px rgba(0,0,0,.35);
+}
+body:not(.big-stage) .config{
+  display:flex;flex-direction:column;
+  height:calc(100dvh - 76px);min-height:420px;max-height:1080px;
+  gap:8px;overflow:hidden;
+}
+
+/* 左侧配置 Tab */
+.cfg-tabs{display:flex;gap:5px;flex:none}
+.cfg-tabs button{
+  flex:1;padding:7px 0;font-size:12px;font-weight:700;border-radius:7px;cursor:pointer;
+  background:#11222e;border:1px solid #2b4252;color:#a8c1cf;transition:.15s;
+}
+.cfg-tabs button:hover{color:#fff;border-color:#5f8399;background:#193142}
+.cfg-tabs button.active{background:rgba(255,186,73,.16);color:#ffd688;border-color:#df9f38}
+.cfg-pane{
+  display:none;flex-direction:column;gap:9px;flex:1;min-height:0;
+  overflow-y:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#3a5667 transparent;
+}
+.cfg-pane.selected{display:flex}
+.cfg-pane>*{flex:none}
+.team-card{padding:9px;border-radius:9px}
+.cfg-actions{margin-top:auto;padding-top:4px}
+.cfg-actions .btn{font-size:13px;padding:11px 6px}
+#btnFight{
+  background:linear-gradient(110deg,#ffd576,#ffa432);
+  border-color:#ffc45a;color:#22190a;font-weight:900;
+  box-shadow:0 4px 18px rgba(255,172,50,.22);
+}
+.cfg-note,.map-tier-note,.map-mode-hint,#tierWarHint,#steelHint{font-size:11px;line-height:1.5}
+.ranked-roster{max-height:46vh;overflow:auto}
+
+/* ================= 战场舞台 ================= */
+.stage{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:6px}
+.canvas-wrap{
+  border-radius:8px;max-width:100%;margin:0 auto;
+  width:min(100%,calc((100dvh - var(--allow,206px))*1.5));
+  min-width:min(100%,480px);
+  box-shadow:0 0 0 1px rgba(95,216,255,.12),0 14px 36px rgba(0,0,0,.48);
+}
+.hud{padding-bottom:4px}
+.hud-chips{max-height:60px;overflow:auto;scrollbar-width:thin}
+.hud-totalbar{height:6px}
+#fpsReadout{white-space:nowrap}
+
+/* ================= 可视化底部技能动作条 ================= */
+#battleHud{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:6px 12px;border-radius:9px;
+  background:linear-gradient(180deg,rgba(15,30,43,.94),rgba(9,19,29,.96));
+  border:1px solid rgba(95,216,255,.22);
+}
+#battleHud[hidden]{display:none!important}
+.sb-left{display:flex;flex-direction:column;gap:5px;min-width:185px}
+.sb-hull{display:flex;align-items:center;gap:7px;font-size:13px}
+.sb-hull b{color:#ffe29a;font-size:14px}
+.sb-mode{font-size:11px;color:#8bb3c9;background:rgba(95,216,255,.1);padding:1px 6px;border-radius:4px}
+.sb-blood{font-size:11px;font-weight:800;color:#ff9e94;background:rgba(255,72,58,.18);border:1px solid rgba(255,96,82,.45);padding:1px 6px;border-radius:4px}
+.sb-box{font-size:11px;font-weight:800;color:#ffe28a;background:rgba(255,209,102,.16);border:1px solid rgba(255,209,102,.45);padding:1px 6px;border-radius:4px}
+.sb-box-wait{font-size:11px;color:#99b8cb}
+.sb-hpwrap{display:flex;align-items:center;gap:8px}
+.sb-hpbar{width:128px;height:7px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.sb-hpbar i{display:block;height:100%;background:linear-gradient(90deg,#3fe08e,#9bf6a0);transition:width .1s}
+.sb-hptxt{font:700 11px Consolas,monospace;color:#cfe2ee}
+.sb-buffs{display:flex;flex-wrap:wrap;gap:4px}
+.sb-buff{font-size:10px;font-weight:700;color:#9bf4ff;background:rgba(95,216,255,.14);border:1px solid rgba(95,216,255,.32);padding:1px 5px;border-radius:4px}
+
+.sb-skills{display:flex;align-items:center;gap:8px}
+.sk-card{
+  position:relative;overflow:hidden;min-width:96px;height:52px;padding:4px 8px;
+  border-radius:8px;border:1px solid #355064;background:#0d1c28;
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;
+  transition:.15s;user-select:none;
+}
+.sk-card.ready{border-color:#53b8de;background:linear-gradient(180deg,#153144,#0e2230);box-shadow:0 0 12px rgba(95,216,255,.15)}
+.sk-card.ult.ready{
+  border-color:#ffc452;background:linear-gradient(180deg,#3b2b12,#221809);
+  box-shadow:0 0 18px rgba(255,192,82,.35);
+  animation:ultPulse 1.4s ease-in-out infinite;
+}
+@keyframes ultPulse{0%,100%{box-shadow:0 0 12px rgba(255,192,82,.25)}50%{box-shadow:0 0 22px rgba(255,192,82,.6)}}
+.sk-card.cd{opacity:.72;border-color:#263846}
+.sk-sweep{position:absolute;left:0;right:0;bottom:0;background:rgba(3,8,14,.62);pointer-events:none;transition:height .12s linear}
+.sk-key{
+  position:absolute;top:3px;right:5px;z-index:2;
+  font:800 9px Consolas,monospace;color:#dcebf3;background:rgba(5,12,20,.82);
+  border:1px solid rgba(160,196,220,.3);padding:0 4px;border-radius:3px;
+}
+.sk-ico{grid-row:1/3;font-size:18px;z-index:2;line-height:1}
+.sk-name{font-size:12px;font-weight:800;color:#eef6fa;z-index:2;white-space:nowrap;padding-right:22px}
+.sk-val{font:700 10px Consolas,monospace;color:#8be4ff;z-index:2}
+.sk-card.ult.ready .sk-val{color:#ffd878}
+.sk-card.cd .sk-val{color:#9ab1c1}
+
+.sb-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11px;min-width:105px}
+.sb-load{font:700 12px Consolas,monospace;color:#8be6a8}
+.sb-cargo{color:#ffd578;font-weight:700}
+.sb-spec{display:flex;align-items:center;gap:12px;width:100%;font-size:12px;color:#b8d0df;flex-wrap:wrap}
+.sb-spec b{color:#ffe094}
+
+/* ================= 靶场操作栏增强 ================= */
+.tr-hud-actions .btn.on{background:rgba(95,216,255,.18);border-color:#5fd8ff;color:#aef0ff}
+
+/* ================= 战后结算升级（MVP / 伤害对比条） ================= */
+.res-dmg-cmp{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
+  margin:8px 0 6px;font:700 11px Consolas,"Microsoft YaHei",sans-serif;
+}
+.res-dmg-cmp .a{color:#ffb84d}
+.res-dmg-cmp .b{color:#4db8ff}
+.res-dmg-track{height:8px;border-radius:5px;background:#4db8ff;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.res-dmg-track i{display:block;height:100%;background:linear-gradient(90deg,#ff9f36,#ffd068)}
+.res-mvp{
+  margin:4px 0 10px;padding:7px 12px;border-radius:8px;font-size:12px;color:#ffe6a3;
+  background:linear-gradient(90deg,rgba(255,196,82,.16),rgba(255,196,82,.04));
+  border:1px solid rgba(255,196,82,.38);text-align:center;
+}
+.mvp-badge{
+  display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;
+  font-size:10px;font-weight:900;color:#281d07;background:linear-gradient(110deg,#ffe082,#ffae34);
+}
+.svp-badge{
+  display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;
+  font-size:10px;font-weight:900;color:#0a2234;background:linear-gradient(110deg,#9be8ff,#4db8ff);
+}
+.tw-lp{display:inline-block;margin-left:6px;font:800 11px Consolas,monospace;padding:1px 5px;border-radius:4px}
+.tw-lp.up{color:#7ef0b8;background:rgba(110,231,168,.14)}
+.tw-lp.dn{color:#ff8f85;background:rgba(255,104,92,.14)}
+.tw-lp.eq{color:#b4c8d8;background:rgba(180,200,216,.12)}
+.tw-settle-note{margin:4px 0 8px;padding:6px 10px;border-radius:7px;font-size:11px;color:#aee8ff;background:rgba(95,216,255,.09);border:1px solid rgba(95,216,255,.28);text-align:center}
+
+/* 车型图鉴 3D 交互检视栏 */
+.hull-art-wrap.is3d{position:relative;cursor:grab;touch-action:none}
+.hull-art-wrap.is3d:active{cursor:grabbing}
+.hull-art-wrap.is3d canvas{width:100%;height:auto;display:block;border-radius:8px}
+.inspect-bar{
+  position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:4px;
+  padding:4px 6px;border-radius:7px;background:rgba(6,13,22,.82);border:1px solid rgba(95,216,255,.3);
+}
+.inspect-bar button{
+  cursor:pointer;border:1px solid #304b5e;background:#112230;color:#d6e8f2;
+  font:700 11px Consolas,"Microsoft YaHei",sans-serif;padding:3px 7px;border-radius:4px;
+}
+.inspect-bar button:hover{background:#1c384e;color:#fff;border-color:#7fb4cf}
+.inspect-hint{
+  position:absolute;left:10px;bottom:10px;font-size:11px;color:#a8c8da;
+  background:rgba(6,13,22,.72);padding:3px 8px;border-radius:5px;pointer-events:none;
+}
+.res-table tr.mvp-row td{background:rgba(255,196,82,.07)}
+.dmg-cell{display:flex;flex-direction:column;gap:3px;min-width:74px}
+.dmg-bar{display:block;height:4px;border-radius:2px;background:linear-gradient(90deg,#ffb84d,#ff7849);opacity:.85}
+
+/* ================= 主菜单（3D 展示台 + 直达模式卡片） ================= */
+#front{position:fixed;z-index:101;inset:0;background:#070e17;overflow:hidden;color:#ebf4f6;--orange:#ffbc51;user-select:none}
+body.inMenu{overflow:hidden}
+#hangar{position:absolute;inset:0;cursor:grab;touch-action:none;background:radial-gradient(ellipse at 68% 58%,#2c4554,#08121c 68%)}
+#hangar:active{cursor:grabbing}
+#hangar:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050b12fa,#07101ae0 28%,transparent 60%),linear-gradient(0deg,#040912b8,transparent 28%,transparent 84%,#07121c70)}
+#front button,.vx button,.vx select{cursor:pointer;font:inherit;background:#10202d;border:1px solid #304756;padding:9px 14px;border-radius:7px;transition:.16s;color:#d6e6ec}
+#front button:hover,.vx button:hover{background:#1c3444;color:#fff;border-color:#8cb0c2}
+#front .splashBar,#front footer{position:absolute;left:5.5%;right:5.5%;display:flex;align-items:center;gap:14px;font:700 12px Consolas,monospace;letter-spacing:2px}
+.splashBar{top:4.5%}.insignia{color:var(--orange);font-size:24px;letter-spacing:-3px}
+#front .splashBar button{margin-left:auto;letter-spacing:1.5px;font:600 13px "Microsoft YaHei",sans-serif;padding:9px 18px;background:#0b1620cc}
+#front footer{bottom:4.5%;justify-content:space-between;color:#99b3c0;font-size:11px}
+#front footer>span:first-child{color:#7de9c6}
+#front .intro{position:absolute;left:7.5%;top:50%;transform:translateY(-50%);width:min(410px,40vw)}
+#front .overline{font:700 clamp(10px,1vw,13px) Consolas;color:var(--orange);letter-spacing:2px;display:flex;align-items:center;gap:10px}
+.overline:before{content:"";display:inline-block;width:30px;height:3px;background:var(--orange)}
+#front h1{display:block;white-space:nowrap;font:1000 clamp(44px,6.2vw,112px)/1.18 "Microsoft YaHei",sans-serif;letter-spacing:-.04em;transform:skew(-6deg);margin:10px 0 4px;color:#f5f8f2;text-shadow:2px 3px #6b7d88,-1px -1px #fff}
+#front .strap{letter-spacing:.36em;color:#99b8c4;font:700 clamp(11px,1.15vw,19px) Consolas;margin:0 0 26px 4px}
+.front-primary{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+#front .front-primary button{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  padding:14px 18px;border-radius:6px;font-weight:800;letter-spacing:1px;text-align:left;
+}
+#front .front-primary button:hover{transform:translateX(5px);border-color:var(--orange)}
+#front #quickPlay{
+  font-size:18px;color:#21180a;
+  background:linear-gradient(110deg,#ffd778,#ffa533);border-color:#ffc85d;
+  box-shadow:0 8px 34px rgba(255,168,48,.24);
+}
+#front #quickPlay small{color:#493310;font-weight:700}
+#front #deploy{font-size:15px;background:#0d1c27d8}
+.front-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#front .front-grid button{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  padding:10px 13px;background:#0b1721cc;border-radius:6px;font-size:13px;font-weight:700;
+}
+#front .front-grid button:hover{transform:translateY(-2px);border-color:var(--orange)}
+#front .front-grid small{font-weight:400;color:#8ea9b8;font-size:11px;letter-spacing:0}
+.showcase{position:absolute;bottom:11%;left:69%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;text-align:center}
+.showcase small,.showcase b{display:block;white-space:nowrap}
+.showcase small{font:12px Consolas;letter-spacing:2px;color:#9bbac7}
+.showcase b{font-size:18px;letter-spacing:2px;margin-top:4px}
+#front .showcase button{background:#091824b8;font:24px Arial;padding:4px 14px}
+
+/* ================= 通用弹窗（设置 / 帮助 / 更多模式） ================= */
+.vx{padding:0;margin:auto;border:1px solid #355063;background:#0b1621;color:#e4eff2;width:min(610px,95vw);border-radius:14px;max-height:92dvh;box-shadow:0 22px 90px #000c;font-size:14px}
+.vx[open]{display:flex;flex-direction:column}
+.vx::backdrop{background:#02080ed8;backdrop-filter:blur(6px)}
+.vxHead,.vxFoot{display:flex;align-items:center;gap:10px;padding:14px 20px;background:#132330}
+.vxHead h2{font-size:18px;margin-right:auto}
+.vxFoot button:first-child{margin-right:auto}
+.vx .go{color:#211a11;background:linear-gradient(110deg,#ffd576,#ffac37);border-color:#ffcc61;font-weight:900}
+.vxBody{padding:18px 20px;overflow:auto;scrollbar-width:thin}
+#edition,.vxSteps,#shortcutV{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.vxSteps{grid-template-columns:repeat(4,1fr);gap:6px}
+#edition button{text-align:left;font-weight:800;font-size:15px;padding:12px}
+#edition small{display:block;font-weight:400;font-size:12px;margin-top:4px;color:#9bb4c2}
+.vx button.active{background:#3e3425;color:#ffd486;border-color:#db9c36}
+.vx p{font-size:12px;line-height:1.65;margin:10px 0;color:#94b3c2}
+#controlsV{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:3px 20px}
+.vx label{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #223442;font-size:13px}
+.vx select{min-width:96px;font-size:13px;padding:5px 7px}
+.vx input[type="checkbox"]{accent-color:#ffba49;width:16px;height:16px}
+.vx .rules{font-size:13px;line-height:1.8}.vx .rules li{margin:5px 0}.vx .rule-title{display:none}
+.manual{line-height:2.1;margin-bottom:10px;padding:10px 14px;border-radius:8px;background:rgba(95,216,255,.07);border:1px solid rgba(95,216,255,.2)}.manual b{color:#ffd078}
+.more-sep{grid-column:1/-1;font-size:11px;color:#7e9fb0;letter-spacing:1px;padding-top:6px;border-top:1px solid #203442}
+#shortcutV .btn{justify-content:flex-start;padding:11px 14px;font-size:13px}
+
+/* ================= 响应式 ================= */
+@media(max-width:1080px){
+  .top{flex-wrap:wrap}
+  .top-actions{justify-content:flex-start}
+  body:not(.big-stage) .layout{grid-template-columns:288px minmax(0,1fr)}
+}
+@media(max-width:860px){
+  body:not(.big-stage) .layout{grid-template-columns:1fr}
+  body:not(.big-stage) .config{height:410px}
+  .stage{grid-row:1}
+  .canvas-wrap{width:100%}
+  #battleHud{flex-wrap:wrap}
+}
+@media(max-width:759px){
+  #front .intro{width:90%;left:5%;top:auto;bottom:6%;transform:none}
+  #front h1{font-size:42px}
+  #front .strap,#front footer,#front .overline{display:none}
+  #front .showcase{bottom:auto;top:46%;left:62%;gap:10px}
+  #controlsV{grid-template-columns:1fr}
+}

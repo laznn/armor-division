@@ -1,0 +1,8 @@
+Pyodide 314.0.8 (Python 3.14, WebAssembly)
+Files: pyodide.mjs, pyodide.asm.mjs, pyodide.asm.wasm, python_stdlib.zip, pyodide-lock.json
+Source: npm package pyodide@314.0.8 (https://www.npmjs.com/package/pyodide)
+License: Mozilla Public License 2.0 (Pyodide); Python and bundled packages under their own licenses.
+
+Why vendored here: GitHub Pages is static-only. The full game (64 Python AIs, engine,
+ranked/training/live modes, server logic) runs client-side in a Web Worker through this
+runtime, so visitors can play the complete game without a Python server.

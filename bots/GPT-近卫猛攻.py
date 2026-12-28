@@ -1,0 +1,15 @@
+"""盯住最近的敌人，贴近后直射。"""
+from gpt_v2 import Driver
+import tankkit as k
+
+NAME = "GPT-近卫猛攻"
+TAG = "二代低级"
+DESC = "盯住最近的敌人，贴近后直射。"
+COLOR = "#7edfb2"
+
+
+class TankAI(Driver):
+    role = 0
+
+    def priority(self, s, m, e, d, hp, dx, dy, vx, vy, turn, lanes, incoming, risk):
+        return -d

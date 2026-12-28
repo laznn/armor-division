@@ -1,0 +1,466 @@
+{
+  "_note": "v18 全量 AI 段位评测（开始 2026-12-29 01:58:18，完成 2026-12-29 02:02:16）：64 个 AI = 61 常规 + 3 训练。61 常规按现有 5v5 排位规则（ranked.py；按段位地图、90s、战术重炮·迷雾·高地·自动选车、--start-gap 0）每人打满 80 场，共 4880 seat / 488 局（seed 20261229，20 进程，batch 40，模拟耗时 238.2s，全流程 238.3s）。起点：非 V3 用评测前 ranks.json 段位（快照：tools/ranks_pre_v18.json）；12 个 V3 按 role 设临时起点（0-3 白银 / 4-7 黄金 / 8-11 钻石，含原未定级的 V3-铁三角、V3-齐射炮、V3-镜面师），模拟前已写入 ranks.json 使 armor_ai 行为档位与匹配段位对齐，模拟结束后以最终段位覆盖；3 训练不参赛。定段：保留现有 3 个巅峰（GPT-救援、GPT-破阵、GPT-统筹；3v3 选拔赛前三，本轮不重选、不参与排序）；其余 58 个常规 AI 按最终 LP 降序->胜场降序->id 排序，依次：王者 4 / 大师 5 / 钻石 8 / 铂金 10 / 黄金 11 / 白银 11 / 青铜 9；3 个训练人机固定青铜、不参与模拟。合计：巅峰 3 / 王者 4 / 大师 5 / 钻石 8 / 铂金 10 / 黄金 11 / 白银 11 / 青铜 12 = 64。最终分布：巅峰 3 / 王者 4 / 大师 5 / 钻石 8 / 铂金 10 / 黄金 11 / 白银 11 / 青铜 12（合计 64）。脚本 tools/rate_all_ai.py（--apply 才写盘）；完整排名、V3 明细与旧段位->新段位变化见 ai_rating.json。",
+  "_meta": {
+    "method": "v18 全量 AI 段位评测：61 个常规 AI 按 ranked.py 现有 5v5 排位规则模拟（按段位地图、90s、战术重炮/迷雾/高地/自动选车、--start-gap 0）+ 本轮名额定段；3 个训练人机固定青铜；保留 3 个巅峰（3v3 选拔赛前三）不重选",
+    "generated": "2026-12-29 01:58",
+    "generated_at": 1798480698,
+    "started_at": "2026-12-29 01:58:18",
+    "finished_at": "2026-12-29 02:02:16",
+    "finished_at_epoch": 1798480936,
+    "games_per_ai": 80,
+    "regular_ais": 61,
+    "training_ais": 3,
+    "total_ais": 64,
+    "seats": 4880,
+    "matches": 488,
+    "seed": 20261229,
+    "elapsed_sec": 238.2,
+    "total_elapsed_sec": 238.3,
+    "time_limit": 90.0,
+    "mode": {
+      "tactical": true,
+      "size": {
+        "rule": "tier_map",
+        "size_by_tier": {
+          "青铜": "small",
+          "白银": "small",
+          "黄金": "medium",
+          "铂金": "medium",
+          "钻石": "large",
+          "大师": "large",
+          "王者": "huge",
+          "巅峰": "huge"
+        },
+        "fallback": "medium"
+      },
+      "steel": 50,
+      "armor": {
+        "mode": "歼灭",
+        "picks": [],
+        "fog": true,
+        "hills": true
+      },
+      "teams": [
+        5,
+        5
+      ]
+    },
+    "size_stats": {
+      "large": {
+        "size": "large",
+        "matches": 80,
+        "cgame": 3787.49,
+        "timeouts": 0,
+        "winner_a": 43,
+        "winner_b": 37,
+        "draws": 0,
+        "errors": 0
+      },
+      "small": {
+        "size": "small",
+        "matches": 192,
+        "cgame": 4828.859999999999,
+        "timeouts": 0,
+        "winner_a": 97,
+        "winner_b": 95,
+        "draws": 0,
+        "errors": 0
+      },
+      "medium": {
+        "size": "medium",
+        "matches": 125,
+        "cgame": 3725.3799999999997,
+        "timeouts": 0,
+        "winner_a": 62,
+        "winner_b": 63,
+        "draws": 0,
+        "errors": 0
+      },
+      "huge": {
+        "size": "huge",
+        "matches": 91,
+        "cgame": 4953.209999999998,
+        "timeouts": 3,
+        "winner_a": 47,
+        "winner_b": 44,
+        "draws": 0,
+        "errors": 0
+      }
+    },
+    "timeouts": 3,
+    "start": {
+      "lp": "TIER_FLOOR[起点段位]+20",
+      "mmr": "lp+0",
+      "streaks": 0,
+      "placement": false,
+      "start_gap": 0.0,
+      "start_ranks_source": "tools/ranks_pre_v18.json",
+      "old_ranks_source": "tools/ranks_pre_v18.json",
+      "start_matches_old": true,
+      "non_v3": "评测前 ranks.json 段位（快照）",
+      "v3": "按 role 临时起点：0-3 白银 / 4-7 黄金 / 8-11 钻石（仅本轮模拟；不写回起点段位）",
+      "training": "3 个训练人机不参与模拟、固定青铜",
+      "behavior_alignment": "模拟前临时写入 ranks.json（V3 role 临时段位 + 其余起点段位），使 armor_ai 行为档位与匹配段位一致；结束后写最终 64 人段位",
+      "peak_retained": [
+        "GPT-救援",
+        "GPT-破阵",
+        "GPT-统筹"
+      ]
+    },
+    "start_gap": 0.0,
+    "rules": "ranked.py：LP=20±0.08*(mmr-lp) clamp[10,32]；MMR 胜+20(4连胜+30) 负-20(4连败-30/10连败再-20)；连胜/连败跨档匹配；平局 LP 不变断连胜；按 focal 匹配档位选段位地图（青铜/白银 small、黄金/铂金 medium、钻石/大师 large、王者/巅峰 huge）",
+    "tier_rule": "保留现有 3 个巅峰（GPT-救援、GPT-破阵、GPT-统筹；3v3 选拔赛前三，本轮不重选、不参与排序）；其余 58 个常规 AI 按最终 LP 降序->胜场降序->id 排序，依次：王者 4 / 大师 5 / 钻石 8 / 铂金 10 / 黄金 11 / 白银 11 / 青铜 9；3 个训练人机固定青铜、不参与模拟。合计：巅峰 3 / 王者 4 / 大师 5 / 钻石 8 / 铂金 10 / 黄金 11 / 白银 11 / 青铜 12 = 64。",
+    "ranking_rule": "排名 1..64 按段位序（巅峰->王者->大师->钻石->铂金->黄金->白银->青铜）；巅峰席内按 3v3 选拔赛名次（GPT-破阵 > GPT-统筹 > GPT-救援，不按本轮 LP 重排）；其余段位内按最终 LP 降序->胜场降序->id；训练人机固定列青铜末位（简单/中等/困难；lp=30/50/70、games=0）",
+    "allocation": {
+      "王者": 4,
+      "大师": 5,
+      "钻石": 8,
+      "铂金": 10,
+      "黄金": 11,
+      "白银": 11,
+      "青铜": 9
+    },
+    "allocation_note": "allocation 仅分配给除 3 巅峰外的 58 个常规 AI；3 训练另计青铜；合计 64",
+    "peak_winners": [
+      "GPT-救援",
+      "GPT-破阵",
+      "GPT-统筹"
+    ],
+    "peak_cup": {
+      "format": "3v3",
+      "games": 50,
+      "retained": true,
+      "note": "巅峰 = 王者组 3v3 选拔赛前三；沿用既有选拔结果，本轮不重选、不参与 58 人排序",
+      "order": [
+        "GPT-破阵",
+        "GPT-统筹",
+        "GPT-救援"
+      ],
+      "table": [
+        {
+          "name": "GPT-破阵",
+          "wins": 29,
+          "losses": 20,
+          "draws": 1
+        },
+        {
+          "name": "GPT-统筹",
+          "wins": 26,
+          "losses": 23,
+          "draws": 1
+        },
+        {
+          "name": "GPT-救援",
+          "wins": 25,
+          "losses": 24,
+          "draws": 1
+        }
+      ]
+    },
+    "v3_seeding": {
+      "rule": "12 个 V3 按 role 设临时起点：role 0-3 白银 / 4-7 黄金 / 8-11 钻石（仅本轮模拟与行为档位对齐，不写回段位）",
+      "role_tier_map": {
+        "0": "白银",
+        "1": "白银",
+        "2": "白银",
+        "3": "白银",
+        "4": "黄金",
+        "5": "黄金",
+        "6": "黄金",
+        "7": "黄金",
+        "8": "钻石",
+        "9": "钻石",
+        "10": "钻石",
+        "11": "钻石"
+      },
+      "bots": {
+        "V3-冲锋兵": {
+          "role": 0,
+          "start_tier": "白银",
+          "start_lp": 120,
+          "old_tier": "铂金"
+        },
+        "V3-哨兵": {
+          "role": 1,
+          "start_tier": "白银",
+          "start_lp": 120,
+          "old_tier": "白银"
+        },
+        "V3-天穹狙": {
+          "role": 8,
+          "start_tier": "钻石",
+          "start_lp": 420,
+          "old_tier": "铂金"
+        },
+        "V3-幽影刺": {
+          "role": 11,
+          "start_tier": "钻石",
+          "start_lp": 420,
+          "old_tier": "钻石"
+        },
+        "V3-拉扯手": {
+          "role": 4,
+          "start_tier": "黄金",
+          "start_lp": 220,
+          "old_tier": "铂金"
+        },
+        "V3-拾荒手": {
+          "role": 2,
+          "start_tier": "白银",
+          "start_lp": 120,
+          "old_tier": "白银"
+        },
+        "V3-盾卫者": {
+          "role": 7,
+          "start_tier": "黄金",
+          "start_lp": 220,
+          "old_tier": "铂金"
+        },
+        "V3-破壁者": {
+          "role": 5,
+          "start_tier": "黄金",
+          "start_lp": 220,
+          "old_tier": "黄金"
+        },
+        "V3-补刀手": {
+          "role": 6,
+          "start_tier": "黄金",
+          "start_lp": 220,
+          "old_tier": "黄金"
+        },
+        "V3-铁三角": {
+          "role": 10,
+          "start_tier": "钻石",
+          "start_lp": 420,
+          "old_tier": "未定级"
+        },
+        "V3-镜面师": {
+          "role": 9,
+          "start_tier": "钻石",
+          "start_lp": 420,
+          "old_tier": "未定级"
+        },
+        "V3-齐射炮": {
+          "role": 3,
+          "start_tier": "白银",
+          "start_lp": 120,
+          "old_tier": "未定级"
+        }
+      },
+      "previously_unranked": [
+        "V3-铁三角",
+        "V3-镜面师",
+        "V3-齐射炮"
+      ],
+      "final_tiers": {
+        "V3-冲锋兵": "白银",
+        "V3-哨兵": "黄金",
+        "V3-天穹狙": "铂金",
+        "V3-幽影刺": "大师",
+        "V3-拉扯手": "黄金",
+        "V3-拾荒手": "青铜",
+        "V3-盾卫者": "铂金",
+        "V3-破壁者": "白银",
+        "V3-补刀手": "黄金",
+        "V3-铁三角": "钻石",
+        "V3-镜面师": "钻石",
+        "V3-齐射炮": "青铜"
+      },
+      "behavior_alignment": "模拟开始前已把 V3 临时起点 + 其余 bot 起点段位写入 ranks.json（armor_ai 行为档位随 ranks.json）；模拟结束写最终 64 人段位"
+    },
+    "script": "tools/rate_all_ai.py",
+    "reproduce": {
+      "preview": "python -B tools/rate_all_ai.py --games 80 --seed 20261229 --workers 20 --batch 40 --start-ranks \"tools/ranks_pre_v18.json\"",
+      "apply": "python -B tools/rate_all_ai.py --games 80 --seed 20261229 --workers 20 --batch 40 --start-ranks \"tools/ranks_pre_v18.json\" --apply --log \"audit/v18_rating.log\" --detail-out \"audit/v18_rating_detail.json\"",
+      "check": "python -B tools/rate_all_ai.py --check-only",
+      "note": "模拟只由 seed/起点快照/场次/batch/代码决定，与 workers 无关（实测 4/10 进程同 batch 逐项一致）；batch 影响匹配时序（批内用批首 LP 匹配，实测 batch 10 与 20 结果不同），复跑须保留 --batch；--apply 后 ranks.json 已是新段位，复跑请保留本命令（--start-ranks 固定评测前快照，与评测时 ranks.json 逐字节相同）；若省略 --start-ranks，则默认以当时的 ranks.json 为起点（新一轮评测）。"
+    },
+    "fallback": [],
+    "fallback_note": "本轮无池子保底/上限调整；除保留 3 巅峰外，其余全部按最终 LP 排序切名额",
+    "tier_counts": {
+      "巅峰": 3,
+      "王者": 4,
+      "大师": 5,
+      "钻石": 8,
+      "铂金": 10,
+      "黄金": 11,
+      "白银": 11,
+      "青铜": 12
+    },
+    "regular_tier_counts": {
+      "巅峰": 3,
+      "王者": 4,
+      "大师": 5,
+      "钻石": 8,
+      "铂金": 10,
+      "黄金": 11,
+      "白银": 11,
+      "青铜": 9
+    },
+    "old_ranks_source": "tools/ranks_pre_v18.json",
+    "start_ranks_source": "tools/ranks_pre_v18.json",
+    "errors": 0,
+    "errors_by_bot": {},
+    "fallback_lobbies": 62,
+    "draws": 0,
+    "winner_a": 249,
+    "winner_b": 239,
+    "scheduler": {
+      "workers": 20,
+      "batch": 40
+    },
+    "old_to_new": {
+      "升": 12,
+      "降": 17,
+      "不变": 32,
+      "新定级": 3
+    },
+    "notes": "V3 12 个的旧段位来自少量 runtime 对局，本轮全部按 role 重置临时起点；3 个原未定级 V3（V3-铁三角/V3-齐射炮/V3-镜面师）首次定级。训练人机固定青铜：ai_ranks lp=30/50/70、games=0、placement_left=0（已定级）。可复现性：结果与 workers 无关（实测 4/10 进程同 batch 逐项一致），但受 batch 影响（批内用批首 LP 匹配；实测 batch 10 与 20 结果不同），复跑须保留 --batch 40。",
+    "newly_rated": [
+      "V3-铁三角",
+      "V3-镜面师",
+      "V3-齐射炮"
+    ],
+    "v3_tiers": {
+      "V3-冲锋兵": "白银",
+      "V3-哨兵": "黄金",
+      "V3-天穹狙": "铂金",
+      "V3-幽影刺": "大师",
+      "V3-拉扯手": "黄金",
+      "V3-拾荒手": "青铜",
+      "V3-盾卫者": "铂金",
+      "V3-破壁者": "白银",
+      "V3-补刀手": "黄金",
+      "V3-铁三角": "钻石",
+      "V3-镜面师": "钻石",
+      "V3-齐射炮": "青铜"
+    },
+    "top12": [
+      "GPT-破阵",
+      "GPT-统筹",
+      "GPT-救援",
+      "GPT-反压",
+      "GPT-护卫哨",
+      "GPT-救援拦截",
+      "GPT-指挥协击",
+      "GPT-侧袭",
+      "铁壁",
+      "壁垒",
+      "爆破手",
+      "V3-幽影刺"
+    ],
+    "peak_order": [
+      "GPT-破阵",
+      "GPT-统筹",
+      "GPT-救援"
+    ]
+  },
+  "tiers": [
+    {
+      "id": "巅峰",
+      "color": "#ff7198",
+      "desc": "王者选拔赛前三名 · 限 3 个算法"
+    },
+    {
+      "id": "王者",
+      "color": "#ffd166",
+      "desc": "顶级协作与战术 · 可参加巅峰选拔"
+    },
+    {
+      "id": "大师",
+      "color": "#c792ea",
+      "desc": "顶尖 · 老牌全能王牌，稳居前列"
+    },
+    {
+      "id": "钻石",
+      "color": "#4db8ff",
+      "desc": "精锐 · 稳定强势，专精到家"
+    },
+    {
+      "id": "铂金",
+      "color": "#4dd0e1",
+      "desc": "中坚 · 有明确战术，能打能扛"
+    },
+    {
+      "id": "黄金",
+      "color": "#ffb84d",
+      "desc": "进阶 · 有亮点，但短板明显"
+    },
+    {
+      "id": "白银",
+      "color": "#b6c2d4",
+      "desc": "新手 · 基础 AI，靠本能打"
+    },
+    {
+      "id": "青铜",
+      "color": "#c98a5a",
+      "desc": "训练 · 陪练人机，专门给玩家练手"
+    }
+  ],
+  "bots": {
+    "GPT-侧袭": "大师",
+    "GPT-反压": "王者",
+    "GPT-定点": "白银",
+    "GPT-截击": "铂金",
+    "GPT-拆墙": "铂金",
+    "GPT-救援": "巅峰",
+    "GPT-直击": "黄金",
+    "GPT-破阵": "巅峰",
+    "GPT-绕行": "黄金",
+    "GPT-统筹": "巅峰",
+    "GPT-补给": "黄金",
+    "GPT-跟枪": "青铜",
+    "伏击者": "黄金",
+    "全能_均衡": "铂金",
+    "全能_大师": "青铜",
+    "壁垒": "大师",
+    "夜枭": "青铜",
+    "弹球手": "黄金",
+    "影刃": "白银",
+    "护卫": "钻石",
+    "拾荒者": "铂金",
+    "指挥官": "白银",
+    "新星": "白银",
+    "游隼": "青铜",
+    "游骑兵": "铂金",
+    "火花": "青铜",
+    "爆破手": "大师",
+    "狂澜": "黄金",
+    "猎犬": "黄金",
+    "猛攻": "钻石",
+    "老兵": "青铜",
+    "觉醒": "白银",
+    "训练_中等": "青铜",
+    "训练_困难": "青铜",
+    "训练_简单": "青铜",
+    "重炮": "青铜",
+    "铁壁": "大师",
+    "铁砧": "白银",
+    "鹰眼": "白银",
+    "GPT-近卫猛攻": "白银",
+    "GPT-补枪": "黄金",
+    "GPT-护卫哨": "王者",
+    "GPT-炮台": "铂金",
+    "GPT-游骑追猎": "铂金",
+    "GPT-破阵锤": "铂金",
+    "GPT-护卫反制": "钻石",
+    "GPT-鹰眼猎手": "钻石",
+    "GPT-指挥协击": "王者",
+    "GPT-弹球折射": "钻石",
+    "GPT-救援拦截": "王者",
+    "GPT-侧袭猎隼": "白银",
+    "残响": "钻石",
+    "V3-冲锋兵": "白银",
+    "V3-哨兵": "黄金",
+    "V3-天穹狙": "铂金",
+    "V3-幽影刺": "大师",
+    "V3-拉扯手": "黄金",
+    "V3-拾荒手": "青铜",
+    "V3-盾卫者": "铂金",
+    "V3-破壁者": "白银",
+    "V3-补刀手": "黄金",
+    "V3-铁三角": "钻石",
+    "V3-镜面师": "钻石",
+    "V3-齐射炮": "青铜"
+  }
+}

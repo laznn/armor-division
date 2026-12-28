@@ -1,0 +1,28 @@
+# 本地运行/测试产物（不提交）
+__pycache__/
+*.py[cod]
+*.tmp
+*.log
+!audit/*.log
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+
+# 个人玩家档案（本地存档，含玩家名与战绩；克隆后会自动重建）
+players.json
+players.json.tmp
+
+# 浏览器/自动化/临时目录
+.playwright-cli/
+_v18_work/
+_work/
+*.zip
+!docs/game_py.zip
+!docs/pyodide/python_stdlib.zip
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
